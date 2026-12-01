@@ -17,15 +17,15 @@ export const createNote = async (req: Request, res: Response) => {
 
 export const updateNote = async (req: Request, res: Response) => {
   const { id } = req.params;
-  if (!notesData.findById(id)) {
-    return res.status(404).send({ error: `Заметка с id "${id}" не найдена` });
-  }
   const title =
     typeof req.body?.title === 'string' ? req.body.title.trim() : '';
   if (!title) {
     return res.status(400).send({ error: 'Нет title' });
   }
   const updatedNote = await notesData.update(id, title);
+  if (!updatedNote) {
+    return res.status(404).send({ error: `Заметка с id "${id}" не найдена` });
+  }
   return res.status(200).send({ status: 'ok', data: updatedNote });
 };
 
