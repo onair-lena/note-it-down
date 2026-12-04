@@ -1,0 +1,10 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+model Notes {
+  id        BigInt                                @id(map: "notes_pkey") @default(autoincrement())
+  title     String(storage: varchar, length: 255)
+  createdAt DateTime(precision: 6)                @default(now()) @map("created_at")
+
+  @@map("notes")
+}

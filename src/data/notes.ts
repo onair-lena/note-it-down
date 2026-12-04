@@ -1,50 +1,14 @@
-import pg from 'pg';
-
-export interface Note {
-  id: string;
-  title: string;
-}
-
-const { Pool } = pg;
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-pool.on('error', (err) => {
-  console.error('Error on PostgreSQL client', err);
-});
+import { db } from '../prisma/db.js';
 
 export const notesData = {
-  findAll: async (): Promise<Note[]> => {
-    const result = await pool.query('SELECT id, title FROM notes ORDER BY id');
-    return result.rows;
-  },
-  findById: async (id: string): Promise<Note | undefined> => {
-    const result = await pool.query(
-      'SELECT id, title FROM notes WHERE id = $1',
-      [id],
-    );
-    return result.rows[0];
-  },
+  findAll: () => db.orm.public.Notes.orderBy((m) => m.createdAt.desc()).all(),
 
-  create: async (title: string): Promise<Note> => {
-    const result = await pool.query(
-      'INSERT INTO notes (title) VALUES ($1) RETURNING id, title',
-      [title],
-    );
-    return result.rows[0];
-  },
+  findById: (id: bigint) => db.orm.public.Notes.where({ id }).first(),
 
-  update: async (id: string, title: string): Promise<Note | undefined> => {
-    const result = await pool.query(
-      'UPDATE notes SET title = $1 WHERE id = $2 RETURNING id, title',
-      [title, id],
-    );
-    return result.rows[0];
-  },
-  delete: async (id: string): Promise<boolean> => {
-    const result = await pool.query('DELETE FROM notes WHERE id = $1', [id]);
-    return (result.rowCount ?? 0) > 0;
-  },
+  create: (title: string) => db.orm.public.Notes.create({ title }),
+
+  update: (id: bigint, title: string) =>
+    db.orm.public.Notes.where({ id }).update({ title }),
+
+  delete: (id: bigint) => db.orm.public.Notes.where({ id }).delete(),
 };

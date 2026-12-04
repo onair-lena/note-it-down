@@ -1,8 +1,10 @@
 import type { Request, Response } from 'express';
 import { notesData } from '../data/notes.js';
+import { serializeBigInt } from '../utils/serialize.js';
 
 export const getNotes = async (req: Request, res: Response) => {
-  return res.send(await notesData.findAll());
+  const notes = await notesData.findAll();
+  res.json(notes.map(serializeBigInt));
 };
 
 export const createNote = async (req: Request, res: Response) => {
@@ -12,7 +14,7 @@ export const createNote = async (req: Request, res: Response) => {
     return res.status(400).send({ error: 'Нет title' });
   }
   const newNote = await notesData.create(title);
-  return res.status(201).send({ status: 'ok', data: newNote });
+  res.status(201).json(serializeBigInt(newNote));
 };
 
 export const updateNote = async (req: Request, res: Response) => {
@@ -22,16 +24,13 @@ export const updateNote = async (req: Request, res: Response) => {
   if (!title) {
     return res.status(400).send({ error: 'Нет title' });
   }
-  const updatedNote = await notesData.update(id, title);
-  if (!updatedNote) {
-    return res.status(404).send({ error: `Заметка с id "${id}" не найдена` });
-  }
-  return res.status(200).send({ status: 'ok', data: updatedNote });
+  const note = await notesData.update(BigInt(req.params.id), title);
+  res.json(serializeBigInt(note));
 };
 
 export const deleteNote = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const isDeleted = await notesData.delete(id);
+  const isDeleted = await notesData.delete(BigInt(id));
   if (!isDeleted) {
     return res.status(404).send({ error: `Заметка с id "${id}" не найдена` });
   }
